@@ -1,0 +1,33 @@
+RewriteEngine On
+
+# Custom error pages
+ErrorDocument 404 /404.php
+ErrorDocument 403 /cms-panel/403.php
+ErrorDocument 500 /500.php
+
+# Exclude CMS panel from rewrites
+RewriteRule ^cms-panel/ - [L]
+
+# If the requested path maps to an existing file or directory, serve it directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Article routing: /articles/lang/slug/
+RewriteRule ^articles/([a-z]{2})/([a-zA-Z0-9\-]+)/?$ article.php?lang=$1&slug=$2 [L,QSA]
+
+# Category routing: /category/slug/
+RewriteRule ^category/([a-zA-Z0-9\-]+)/?$ category.php?slug=$1 [L,QSA]
+
+# Prevent access to sensitive files
+<FilesMatch "\.(log|bak|sql|db|zip|rar)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
